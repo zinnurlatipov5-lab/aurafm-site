@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AURA.FM — чат</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
     background: radial-gradient(ellipse at 30% 0%, #2a1b5e 0%, #120b2e 45%, #0a0620 100%);
@@ -26,124 +26,180 @@
   }
   .status {
     font-size: 13px;
-    padding: 4px 14px;
-    border-radius: 20px;
     margin-bottom: 12px;
-    background: rgba(255,255,255,.06);
-    color: #9a93c9;
+    opacity: .8;
   }
-  .status.online { color: #7dffb0; }
-  .chat {
-    width: min(680px, 92vw);
-    height: 62vh;
+  .status .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: #777;
+  }
+  .status.online .dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  .status.offline .dot { background: #f87171; }
+  #chat {
+    width: 100%;
+    max-width: 640px;
+    flex: 1;
     overflow-y: auto;
     background: rgba(255,255,255,.04);
     border: 1px solid rgba(139,123,255,.25);
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
   }
-  .msg { max-width: 75%; padding: 9px 14px; border-radius: 14px; line-height: 1.4; word-break: break-word; }
-  .msg .who { font-size: 12px; font-weight: 700; color: #8b7bff; margin-bottom: 2px; }
-  .msg .time { font-size: 10px; color: #6f68a0; margin-left: 6px; }
-  .msg.other { align-self: flex-start; background: rgba(255,255,255,.08); }
-  .msg.mine  { align-self: flex-end;   background: linear-gradient(135deg, #6a4dff, #8b5cf6); }
-  .msg.mine .who { color: #d8ccff; }
+  .msg { margin-bottom: 10px; line-height: 1.4; word-wrap: break-word; }
+  .msg .name { color: #8b7bff; font-weight: 700; }
+  .msg .time { color: #888; font-size: 11px; margin-left: 6px; }
   .bar {
-    width: min(680px, 92vw);
-    display: flex; gap: 8px; margin: 12px 0 24px;
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    gap: 8px;
+    padding: 12px 0 24px;
   }
-  input[type=text] {
+  #input {
     flex: 1;
-    padding: 13px 16px;
-    border-radius: 12px;
+    background: rgba(255,255,255,.07);
     border: 1px solid rgba(139,123,255,.35);
-    background: rgba(255,255,255,.06);
+    border-radius: 10px;
     color: #fff;
+    padding: 12px 14px;
     font-size: 15px;
     outline: none;
   }
-  input[type=text]:focus { border-color: #8b7bff; box-shadow: 0 0 12px rgba(139,123,255,.35); }
-  button {
-    padding: 13px 22px;
+  #input:focus { border-color: #8b7bff; }
+  #send {
+    background: linear-gradient(135deg, #7c5cff, #4f9cff);
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #6a4dff, #8b5cf6);
+    border-radius: 10px;
     color: #fff;
-    font-size: 15px;
     font-weight: 700;
+    padding: 12px 22px;
     cursor: pointer;
   }
-  button:hover { filter: brightness(1.15); }
-  .hint { color: #6f68a0; font-size: 12px; margin-bottom: 20px; }
+  #send:active { transform: scale(.96); }
+  #ask {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,6,32,.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    z-index: 10;
+  }
+  #ask h2 { font-size: 22px; }
+  #ask input {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(139,123,255,.4);
+    border-radius: 10px;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+    width: 260px;
+  }
+  #ask button {
+    background: linear-gradient(135deg, #7c5cff, #4f9cff);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+    padding: 12px 30px;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
+
   <a class="logo" href="/">AURA.FM</a>
-  <div class="status" id="status">подключение...</div>
-  <div class="chat" id="chat"></div>
+  <div class="status offline" id="status"><span class="dot"></span>подключение...</div>
+  <div id="chat"></div>
   <div class="bar">
-    <input type="text" id="input" placeholder="Напиши что-нибудь..." maxlength="500" autocomplete="off">
-    <button id="sendBtn">Отправить</button>
+    <input id="input" placeholder="Сообщение..." maxlength="500" autocomplete="off">
+    <button id="send">Отправить</button>
   </div>
-  <div class="hint">сообщения видят все, история хранится на сервере</div>
+
+  <div id="ask">
+    <h2>Как тебя зовут в AURA.FM?</h2>
+    <input id="name" maxlength="20" placeholder="Твоё имя">
+    <button id="ok">Войти в чат</button>
+  </div>
 
   <script src="https://aurafm-zinnurlatipov5.mia0.amvera.tech/socket.io/socket.io.js"></script>
   <script>
-    const SERVER = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
-    const socket = io(SERVER);
-    const chat = document.getElementById('chat');
-    const input = document.getElementById('input');
-    const statusEl = document.getElementById('status');
+    var SERVER = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
+    var socket = io(SERVER);
 
-    let name = localStorage.getItem('aura_name');
-    if (!name) {
-      name = prompt('Как тебя зовут в AURA.FM?') || 'Гость';
-      localStorage.setItem('aura_name', name);
-    }
+    var chat = document.getElementById('chat');
+    var input = document.getElementById('input');
+    var sendBtn = document.getElementById('send');
+    var statusEl = document.getElementById('status');
+    var ask = document.getElementById('ask');
+    var myName = localStorage.getItem('aura_name') || '';
 
-    function addMsg(m, mine) {
-      const d = document.createElement('div');
-      d.className = 'msg ' + (mine ? 'mine' : 'other');
-      const t = m.time ? new Date(m.time).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}) : '';
-      d.innerHTML = '<div class="who">' + esc(m.name) + '<span class="time">' + t + '</span></div>' + esc(m.text);
-      chat.appendChild(d);
+    function addMessage(m) {
+      var div = document.createElement('div');
+      div.className = 'msg';
+      var t = new Date(m.time);
+      var hh = ('0' + t.getHours()).slice(-2);
+      var mm = ('0' + t.getMinutes()).slice(-2);
+      div.innerHTML = '<span class="name"></span><span class="time">' + hh + ':' + mm + '</span>';
+      div.querySelector('.name').textContent = m.name + ':';
+      div.appendChild(document.createTextNode(' ' + m.text));
+      chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
     }
-    function esc(s) {
-      const div = document.createElement('div');
-      div.textContent = String(s);
-      return div.innerHTML;
+
+    function askName() {
+      ask.style.display = 'flex';
+      document.getElementById('ok').onclick = function () {
+        var v = document.getElementById('name').value.trim();
+        if (!v) return;
+        myName = v;
+        localStorage.setItem('aura_name', v);
+        ask.style.display = 'none';
+        input.focus();
+      };
+      document.getElementById('name').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') document.getElementById('ok').click();
+      });
     }
 
-    socket.on('connect', () => {
-      statusEl.textContent = 'онлайн';
-      statusEl.classList.add('online');
-    });
-    socket.on('disconnect', () => {
-      statusEl.textContent = 'нет соединения — переподключаемся...';
-      statusEl.classList.remove('online');
-    });
-
-    socket.on('history', (list) => {
-      chat.innerHTML = '';
-      list.forEach(m => addMsg(m, m.name === name));
-    });
-
-    socket.on('message', (m) => addMsg(m, m.name === name));
+    if (myName) { ask.style.display = 'none'; } else { askName(); }
 
     function send() {
-      const text = input.value.trim();
-      if (!text) return;
-      socket.emit('send_message', { name: name, text: text, time: new Date().toISOString() });
+      var text = input.value.trim();
+      if (!text || !myName) return;
+      socket.emit('chat_message', { name: myName, text: text });
       input.value = '';
-      input.focus();
     }
-    document.getElementById('sendBtn').onclick = send;
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-    input.focus();
+    sendBtn.onclick = send;
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') send();
+    });
+
+    socket.on('connect', function () {
+      statusEl.className = 'status online';
+      statusEl.innerHTML = '<span class="dot"></span>онлайн';
+      fetch(SERVER + '/api/messages')
+        .then(function (r) { return r.json(); })
+        .then(function (list) {
+          chat.innerHTML = '';
+          (list || []).forEach(addMessage);
+        })
+        .catch(function () {});
+    });
+
+    socket.on('disconnect', function () {
+      statusEl.className = 'status offline';
+      statusEl.innerHTML = '<span class="dot"></span>нет соединения';
+    });
+
+    socket.on('chat_message', addMessage);
   </script>
 </body>
 </html>
