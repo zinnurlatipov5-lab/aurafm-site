@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA.FM — чат</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(ellipse at 30% 0%, #2a1b5e 0%, #120b2e 45%, #0a0620 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .logo {
+    margin: 24px 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #8b7bff;
+    text-shadow: 0 0 18px rgba(139, 123, 255, .55);
+    text-decoration: none;
+  }
+  .status {
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,.06);
+    color: #9a93c9;
+  }
+  .status.online { color: #7dffb0; }
+  .chat {
+    width: min(680px, 92vw);
+    height: 62vh;
+    overflow-y: auto;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(139,123,255,.25);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg { max-width: 75%; padding: 9px 14px; border-radius: 14px; line-height: 1.4; word-break: break-word; }
+  .msg .who { font-size: 12px; font-weight: 700; color: #8b7bff; margin-bottom: 2px; }
+  .msg .time { font-size: 10px; color: #6f68a0; margin-left: 6px; }
+  .msg.other { align-self: flex-start; background: rgba(255,255,255,.08); }
+  .msg.mine  { align-self: flex-end;   background: linear-gradient(135deg, #6a4dff, #8b5cf6); }
+  .msg.mine .who { color: #d8ccff; }
+  .bar {
+    width: min(680px, 92vw);
+    display: flex; gap: 8px; margin: 12px 0 24px;
+  }
+  input[type=text] {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(139,123,255,.35);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+  }
+  input[type=text]:focus { border-color: #8b7bff; box-shadow: 0 0 12px rgba(139,123,255,.35); }
+  button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6a4dff, #8b5cf6);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.15); }
+  .hint { color: #6f68a0; font-size: 12px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+  <a class="logo" href="/">AURA.FM</a>
+  <div class="status" id="status">подключение...</div>
+  <div class="chat" id="chat"></div>
+  <div class="bar">
+    <input type="text" id="input" placeholder="Напиши что-нибудь..." maxlength="500" autocomplete="off">
+    <button id="sendBtn">Отправить</button>
+  </div>
+  <div class="hint">сообщения видят все, история хранится на сервере</div>
+
+  <script src="https://aurafm-zinnurlatipov5.mia0.amvera.tech/socket.io/socket.io.js"></script>
+  <script>
+    const SERVER = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
+    const socket = io(SERVER);
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const statusEl = document.getElementById('status');
+
+    let name = localStorage.getItem('aura_name');
+    if (!name) {
+      name = prompt('Как тебя зовут в AURA.FM?') || 'Гость';
+      localStorage.setItem('aura_name', name);
+    }
+
+    function addMsg(m, mine) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + (mine ? 'mine' : 'other');
+      const t = m.time ? new Date(m.time).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}) : '';
+      d.innerHTML = '<div class="who">' + esc(m.name) + '<span class="time">' + t + '</span></div>' + esc(m.text);
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function esc(s) {
+      const div = document.createElement('div');
+      div.textContent = String(s);
+      return div.innerHTML;
+    }
+
+    socket.on('connect', () => {
+      statusEl.textContent = 'онлайн';
+      statusEl.classList.add('online');
+    });
+    socket.on('disconnect', () => {
+      statusEl.textContent = 'нет соединения — переподключаемся...';
+      statusEl.classList.remove('online');
+    });
+
+    socket.on('history', (list) => {
+      chat.innerHTML = '';
+      list.forEach(m => addMsg(m, m.name === name));
+    });
+
+    socket.on('message', (m) => addMsg(m, m.name === name));
+
+    function send() {
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit('send_message', { name: name, text: text, time: new Date().toISOString() });
+      input.value = '';
+      input.focus();
+    }
+    document.getElementById('sendBtn').onclick = send;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+    input.focus();
+  </script>
+</body>
+</html>
