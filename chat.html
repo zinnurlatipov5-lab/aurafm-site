@@ -7,17 +7,16 @@
 <style>
   * { box-sizing: border-box; padding: 0; margin: 0; }
   body {
-    font-family: Arial, sans-serif;
+    font-family: 'Segoe UI', Arial, sans-serif;
     background: radial-gradient(ellipse at 30% 0%, #2a1b5e 0%, #120b2e 45%, #0a0620 100%);
     color: #fff;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
   }
   .logo {
-    padding: 24px 0 8px;
+    margin: 24px 0 8px;
     font-size: 28px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -27,201 +26,168 @@
   }
   .status {
     font-size: 13px;
-    padding: 2px 10px;
-    border-radius: 10px;
-    margin-bottom: 10px;
+    color: #8f8fa8;
+    margin-bottom: 16px;
   }
-  .status.on { background: rgba(46, 204, 113, .15); color: #2ecc71; }
-  .status.off { background: rgba(231, 76, 60, .15); color: #e74c3c; }
-  .chat {
-    width: 100%;
-    max-width: 680px;
-    height: 75vh;
-    display: flex;
-    flex-direction: column;
-    background: rgba(20, 14, 45, .55);
+  .status .dot { color: #ff8f8f; }
+  .status.online .dot { color: #7bffb0; }
+  #chat {
+    width: min(680px, 92vw);
+    height: 60vh;
+    overflow-y: auto;
     border: 1px solid rgba(139, 123, 255, .25);
     border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.5);
-    overflow: hidden;
-  }
-  .chat-header {
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(139, 123, 255, .12);
-    border-bottom: 1px solid rgba(139, 123, 255, .2);
-    font-weight: 800;
-    font-size: 20px;
-    color: #8b7bff;
-  }
-  .messages {
-    flex: 1;
-    overflow-y: auto;
     padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    background: rgba(20, 12, 48, .55);
+    box-shadow: 0 0 40px rgba(90, 60, 200, .25);
   }
-  .msg { max-width: 75%; padding: 10px 14px; border-radius: 14px; line-height: 1.45; word-wrap: break-word; }
-  .msg .who { font-size: 12px; opacity: .7; margin-bottom: 3px; }
-  .msg.other { background: rgba(139, 123, 255, .18); align-self: flex-start; }
-  .msg.mine { background: linear-gradient(135deg, #6d5df6, #8b5cf6); align-self: flex-end; }
+  .msg { margin-bottom: 10px; line-height: 1.45; }
+  .msg .who { color: #8b7bff; font-weight: 700; }
+  .msg .time { color: #6f6f8a; font-size: 11px; margin-right: 6px; }
   .form {
+    width: min(680px, 92vw);
     display: flex;
     gap: 10px;
-    padding: 14px;
-    border-top: 1px solid rgba(139, 123, 255, .2);
-    background: rgba(10, 6, 32, .6);
+    margin: 14px 0 30px;
   }
-  .form input {
+  #input {
     flex: 1;
     padding: 12px 16px;
-    border-radius: 24px;
+    border-radius: 12px;
     border: 1px solid rgba(139, 123, 255, .35);
-    background: rgba(255,255,255,.06);
+    background: rgba(30, 18, 66, .8);
     color: #fff;
     font-size: 15px;
     outline: none;
   }
-  .form input:focus { border-color: #8b7bff; }
-  .form button {
-    padding: 12px 24px;
+  #input:focus { border-color: #8b7bff; }
+  button {
+    padding: 12px 22px;
     border: none;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #8b5cf6, #6d5df6);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7b5cff, #9a6bff);
     color: #fff;
-    font-size: 15px;
     font-weight: 700;
+    font-size: 15px;
     cursor: pointer;
   }
-  .form button:hover { filter: brightness(1.15); }
-
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(10, 6, 32, .85);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 10;
-  }
-  .overlay .card {
-    background: rgba(28, 20, 60, .95);
-    border: 1px solid rgba(139,123,255,.35);
-    border-radius: 16px;
-    padding: 28px;
-    width: 320px;
+  button:hover { filter: brightness(1.12); }
+  #greet {
+    width: min(680px, 92vw);
     text-align: center;
+    margin-top: 20vh;
   }
-  .overlay h2 { margin-bottom: 14px; font-size: 18px; color: #cfc6ff; }
-  .overlay input {
-    width: 100%;
+  #greet input {
     padding: 12px 16px;
-    border-radius: 24px;
+    border-radius: 12px;
     border: 1px solid rgba(139, 123, 255, .35);
-    background: rgba(255,255,255,.06);
+    background: rgba(30, 18, 66, .8);
     color: #fff;
-    font-size: 15px;
-    outline: none;
+    font-size: 16px;
     text-align: center;
-    margin-bottom: 14px;
-  }
-  .overlay button {
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #8b5cf6, #6d5df6);
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
+    outline: none;
+    width: 280px;
+    margin-top: 14px;
   }
 </style>
 </head>
 <body>
 
-<div class="overlay" id="nameOverlay">
-  <div class="card">
-    <h2>Как тебя зовут в AURA.FM?</h2>
-    <input type="text" id="nameInput" maxlength="20" placeholder="Твоё имя">
-    <button id="nameBtn">Войти в чат</button>
-  </div>
+<div id="greet">
+  <div class="logo" style="margin:0 0 6px">AURA.FM</div>
+  <div>Как тебя зовут в AURA.FM?</div>
+  <input id="name" maxlength="20" placeholder="Твоё имя">
+  <br>
+  <button id="go">Войти в чат</button>
 </div>
 
-<a class="logo" href="/">AURA.FM</a>
-<div class="status off" id="status">подключение...</div>
-<div class="chat">
-  <div class="chat-header">AURA.FM <span class="status on" id="status2" style="margin-bottom:0">онлайн</span></div>
-  <div class="messages" id="messages"></div>
+<div id="main" style="display:none; width:100%; display:flex; flex-direction:column; align-items:center;">
+  <a class="logo" href="/">AURA.FM</a>
+  <div class="status" id="status"><span class="dot">&#9679;</span> подключение...</div>
+  <div id="chat"></div>
   <div class="form">
-    <input type="text" id="input" maxlength="500" placeholder="Введите сообщение..." autocomplete="off">
+    <input id="input" maxlength="300" placeholder="Введите сообщение..." autocomplete="off">
     <button id="send">Отправить</button>
   </div>
 </div>
 
-<script src="https://aurafm-zinnurlatipov5.mia0.amvera.tech/socket.io/socket.io.js"></script>
 <script>
-  const SERVER = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
-  const socket = io(SERVER);
+const API = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
+let username = localStorage.getItem('aura_name') || '';
+let shown = 0;
 
-  const $ = id => document.getElementById(id);
-  let myName = null;
+const greet = document.getElementById('greet');
+const main  = document.getElementById('main');
 
-  // --- имя пользователя ---
-  myName = localStorage.getItem('aurafm_name');
-  if (myName) $('nameOverlay').style.display = 'none';
+if (username) start();
 
-  $('nameBtn').onclick = saveName;
-  $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
-  function saveName() {
-    const n = $('nameInput').value.trim();
-    if (!n) return;
-    myName = n;
-    localStorage.setItem('aurafm_name', n);
-    $('nameOverlay').style.display = 'none';
-  }
+function start() {
+  greet.style.display = 'none';
+  main.style.display = 'flex';
+  fetch(API + '/api/messages').then(r => r.json()).then(renderAll).catch(setOffline);
+  setInterval(load, 1500);
+}
 
-  // --- соединение ---
-  socket.on('connect', () => setStatus(true));
-  socket.on('disconnect', () => setStatus(false));
-  function setStatus(on) {
-    $('status').textContent = on ? 'онлайн' : 'нет соединения';
-    $('status').className = 'status ' + (on ? 'on' : 'off');
-    $('status2').textContent = on ? 'онлайн' : 'нет соединения';
-    $('status2').className = 'status ' + (on ? 'on' : 'off');
-  }
+document.getElementById('go').onclick = function () {
+  const v = document.getElementById('name').value.trim();
+  if (!v) { document.getElementById('name').focus(); return; }
+  username = v;
+  localStorage.setItem('aura_name', v);
+  start();
+};
 
-  // --- история ---
-  socket.on('all_messages', list => {
-    $('messages').innerHTML = '';
-    list.forEach(render);
-  });
+function setOnline() {
+  const s = document.getElementById('status');
+  s.classList.add('online');
+  s.innerHTML = '<span class="dot">&#9679;</span> онлайн';
+}
+function setOffline() {
+  const s = document.getElementById('status');
+  s.classList.remove('online');
+  s.innerHTML = '<span class="dot">&#9679;</span> нет соединения';
+}
 
-  // --- новое сообщение ---
-  socket.on('new_message', render);
+function load() {
+  fetch(API + '/api/messages')
+    .then(r => r.json())
+    .then(data => { setOnline(); renderAll(data); })
+    .catch(setOffline);
+}
 
-  function render(m) {
+function renderAll(list) {
+  const chat = document.getElementById('chat');
+  chat.innerHTML = '';
+  shown = list.length;
+  for (const m of list) {
     const div = document.createElement('div');
-    div.className = 'msg ' + (m.name === myName ? 'mine' : 'other');
-    const who = document.createElement('div');
-    who.className = 'who';
-    who.textContent = m.name;
-    const text = document.createElement('div');
-    text.textContent = m.text;
-    div.appendChild(who);
-    div.appendChild(text);
-    $('messages').appendChild(div);
-    $('messages').scrollTop = $('messages').scrollHeight;
+    div.className = 'msg';
+    const t = m.time ? new Date(m.time).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}) : '';
+    div.innerHTML = '<span class="time">' + t + '</span><span class="who"></span> ';
+    div.querySelector('.who').textContent = m.user;
+    div.appendChild(document.createTextNode(m.text));
+    chat.appendChild(div);
   }
+  if (shown === 0) {
+    chat.innerHTML = '<div style="color:#6f6f8a">Пока тихо. Напиши первое сообщение!</div>';
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
 
-  // --- отправка ---
-  $('send').onclick = sendMsg;
-  $('input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
-  function sendMsg() {
-    const text = $('input').value.trim();
-    if (!text) return;
-    socket.emit('chat_message', { name: myName || 'Гость', text: text });
-    $('input').value = '';
-  }
+function sendMsg() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text || !username) return;
+  input.value = '';
+  fetch(API + '/api/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user: username, text: text })
+  }).then(() => load()).catch(() => { input.value = text; setOffline(); });
+}
+
+document.getElementById('send').onclick = sendMsg;
+document.getElementById('input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 </script>
+
 </body>
 </html>
