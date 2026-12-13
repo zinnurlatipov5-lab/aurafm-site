@@ -3,189 +3,246 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AURA.FM — чат</title>
+<title>AURA.FM — мессенджер, где важна аура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(160deg, #0d0d1a 0%, #1a1033 60%, #2a0f2e 100%);
-    color: #eee;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .chat-box {
-    width: 100%;
-    max-width: 560px;
-    background: rgba(20, 15, 40, 0.85);
-    border: 1px solid rgba(150, 100, 255, 0.25);
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    height: 80vh;
-  }
-  .chat-header {
-    padding: 16px 20px;
-    background: rgba(120, 60, 255, 0.12);
-    border-bottom: 1px solid rgba(150, 100, 255, 0.2);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo {
-    font-weight: bold;
-    font-size: 20px;
-    background: linear-gradient(90deg, #a06bff, #ff7a3d);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .status {
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: rgba(255, 80, 80, 0.2);
-    color: #ff8080;
-  }
-  .status.online { background: rgba(80, 255, 120, 0.15); color: #70e090; }
-  #chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .msg {
-    max-width: 75%;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.06);
-    line-height: 1.4;
-    word-break: break-word;
-  }
-  .msg .who { font-size: 12px; color: #a06bff; font-weight: 600; }
-  .msg .time { font-size: 11px; color: #888; margin-left: 6px; }
-  .msg.own {
-    align-self: flex-end;
-    background: rgba(120, 60, 255, 0.35);
-  }
-  .input-row {
-    display: flex;
-    gap: 8px;
-    padding: 12px;
-    border-top: 1px solid rgba(150, 100, 255, 0.2);
-  }
-  #input {
-    flex: 1;
-    padding: 12px 14px;
-    border-radius: 24px;
-    border: 1px solid rgba(150, 100, 255, 0.3);
-    background: rgba(255,255,255,0.07);
-    color: #fff;
-    font-size: 15px;
-    outline: none;
-  }
-  #input:focus { border-color: #a06bff; }
-  #sendBtn {
-    padding: 12px 20px;
-    border-radius: 24px;
-    border: none;
-    background: linear-gradient(90deg, #7a3bff, #a06bff);
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  #sendBtn:hover { opacity: 0.9; }
+:root{
+  --bg:#0a0a12; --card:#14141f; --card2:#1a1a28; --line:#26263a;
+  --text:#f2f2fa; --muted:#9d9db5;
+  --accent:#a78bfa; --accent2:#f472b6; --glow:rgba(167,139,250,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:'Unbounded','Manrope',sans-serif}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,10,18,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:24px}
+.nav-links a{color:var(--muted);font-weight:600;font-size:14px;transition:.2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0a0a12;padding:8px 18px;border-radius:999px;font-weight:800;font-size:13px}
+@media(max-width:720px){.nav-links{display:none}}
+
+/* HERO */
+.hero{position:relative;padding:110px 0 90px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40%;background:radial-gradient(ellipse at 50% 0%,rgba(167,139,250,.18),transparent 55%);pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:999px;font-size:13px;color:var(--muted);margin-bottom:28px}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.15;margin-bottom:22px}
+.grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:620px;margin:0 auto 36px}
+.hero-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 30px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;border:none;transition:.2s;font-family:inherit}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0a0a12;box-shadow:0 0 30px var(--glow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 45px var(--glow)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--card2);transform:translateY(-2px)}
+
+/* SECTIONS */
+section{padding:80px 0}
+.sec-head{text-align:center;margin-bottom:48px}
+.sec-head .kicker{color:var(--accent);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;display:block}
+.sec-head h2{font-size:clamp(26px,4vw,38px);font-weight:800}
+.sec-head p{color:var(--muted);margin-top:10px}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;transition:.25s}
+.feature:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 8px 40px var(--glow)}
+.feature .icon{font-size:30px;display:inline-block;width:58px;height:58px;line-height:58px;text-align:center;border-radius:14px;background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(244,114,182,.15));margin-bottom:16px}
+.feature h3{font-size:18px;margin-bottom:8px}
+.feature p{color:var(--muted);font-size:15px}
+
+/* DIARY */
+.diary{background:linear-gradient(180deg,var(--bg),#0d0d18)}
+.timeline{max-width:760px;margin:0 auto;position:relative}
+.timeline::before{content:"";position:absolute;left:19px;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.post{position:relative;padding-left:64px;margin-bottom:36px}
+.post::before{content:"";position:absolute;left:10px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--accent);box-shadow:0 0 16px var(--glow)}
+.post .meta{font-size:13px;color:var(--muted);margin-bottom:6px}
+.post .meta .tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 10px;margin-right:10px;color:var(--accent);font-weight:700}
+.post h3{font-size:19px;margin-bottom:8px}
+.post p{color:var(--muted);font-size:15px}
+@media(max-width:560px){.timeline::before{left:9px}.post{padding-left:44px}.post::before{left:0}}
+
+/* IDEAS */
+.ideas-box{max-width:720px;margin:0 auto}
+.idea-form{display:flex;gap:12px;margin-bottom:14px}
+.idea-form input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:.2s}
+.idea-form input:focus{border-color:var(--accent)}
+.idea-form .btn{padding:12px 24px}
+.idea-note{font-size:13px;color:var(--muted);margin-bottom:24px}
+.ideas-list{display:flex;flex-direction:column;gap:10px}
+.idea{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.idea .text{flex:1;font-size:15px}
+.idea .vote{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer;font-weight:800;color:var(--accent);font-family:inherit;font-size:14px;transition:.2s}
+.idea .vote:hover{border-color:var(--accent)}
+.idea .vote.voted{background:rgba(167,139,250,.15)}
+.idea.empty-hint{color:var(--muted);justify-content:center;font-size:14px}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding:36px 0;text-align:center;color:var(--muted);font-size:14px}
+footer .logo{font-size:18px;margin-bottom:8px}
 </style>
 </head>
 <body>
-  <div class="chat-box">
-    <div class="chat-header">
-      <span class="logo">AURA.FM</span>
-      <span class="status" id="status">нет соединения</span>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="logo">AURA.FM</div>
+    <div class="nav-links">
+      <a href="#features">Фичи</a>
+      <a href="#diary">Дневник</a>
+      <a href="#ideas">Идеи</a>
     </div>
-    <div id="chat"></div>
-    <div class="input-row">
-      <input type="text" id="input" placeholder="Введите сообщение..." autocomplete="off">
-      <button id="sendBtn">Отправить</button>
+    <a href="#ideas" class="nav-cta">Жду релиз</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="badge"><span class="dot"></span>Бета-версия уже в разработке</div>
+    <h1>Мессенджер,<br>где важна <span class="grad">твоя аура</span></h1>
+    <p class="lead">AURA.FM — это чаты, подарки, валюта и светящиеся профили. Здесь не просто переписываются — здесь светятся.</p>
+    <div class="hero-buttons">
+      <a href="#ideas" class="btn btn-primary">⭐ Жду релиз</a>
+      <a href="#features" class="btn btn-ghost">Что внутри</a>
     </div>
   </div>
+</header>
 
-  <script src="https://aurafm-zinnurlatipov5.mia0.amvera.tech/socket.io/socket.io.js"></script>
-  <script>
-    const SERVER = 'https://aurafm-zinnurlatipov5.mia0.amvera.tech';
+<section id="features">
+  <div class="container">
+    <div class="sec-head">
+      <span class="kicker">Что внутри</span>
+      <h2>Не просто мессенджер</h2>
+      <p>Всё, ради чего стоит перейти к нам — и то, чего нет у других.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature"><span class="icon">🔮</span><h3>Уровень ауры</h3><p>Профиль светится ярче по мере активности. Чем выше аура — тем заметнее ты в списках и чатах.</p></div>
+      <div class="feature"><span class="icon">🎁</span><h3>Живые подарки</h3><p>Отправляй друзьям подарки с анимацией получения. Подарки остаются в профиле как достижения.</p></div>
+      <div class="feature"><span class="icon">💰</span><h3>Валюта аурасов</h3><p>Зарабатывай за активность и трать на оформление профиля, рамки и уникальные эффекты.</p></div>
+      <div class="feature"><span class="icon">🪪</span><h3>Профили-витрины</h3><p>Аватар, статус, коллекция подарков и рамки — твой профиль это мини-страница о тебе.</p></div>
+      <div class="feature"><span class="icon">⚡</span><h3>Мгновенные чаты</h3><p>Сообщения приходят без перезагрузки страницы. Общий эфир и личные диалоги.</p></div>
+      <div class="feature"><span class="icon">🧩</span><h3>Идеи от тебя</h3><p>Стена идей ниже — каждая идея читается разработчиком. Проголосуй за то, что добавить следующим.</p></div>
+    </div>
+  </div>
+</section>
 
-    // Имя: спрашиваем один раз и запоминаем
-    let userName = localStorage.getItem('aura_name');
-    if (!userName) {
-      userName = prompt('Как тебя зовут?', 'Гость') || 'Гость';
-      localStorage.setItem('aura_name', userName.trim() || 'Гость');
+<section id="diary" class="diary">
+  <div class="container">
+    <div class="sec-head">
+      <span class="kicker">Дневник разработки</span>
+      <h2>Как рождается AURA.FM</h2>
+      <p>Каждый пост — реальный шаг проекта.</p>
+    </div>
+    <div class="timeline">
+      <div class="post">
+        <div class="meta"><span class="tag">v0.1</span>4 декабря 2026</div>
+        <h3>«Волна» стала AURA.FM</h3>
+        <p>Начали с чистого листа. Тёмная тема, неон, шрифт Unbounded. Первый каркас: сервер на Node.js, чат в реальном времени, база пользователей.</p>
+      </div>
+      <div class="post">
+        <div class="meta"><span class="tag">v0.1.1</span>5 декабря 2026</div>
+        <h3>Профили светятся</h3>
+        <p>Добавлены аватары, статусы и первый уровень ауры за активность. Каждый профиль получает собственное свечение.</p>
+      </div>
+      <div class="post">
+        <div class="meta"><span class="tag">v0.1.2</span>13 декабря 2026</div>
+        <h3>Подарки работают</h3>
+        <p>Первые подарки отправлены внутри тестового эфира. Анимация получения и отображение в профиле — готово.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ideas">
+  <div class="container">
+    <div class="sec-head">
+      <span class="kicker">Стена идей</span>
+      <h2>Твой голос = фича</h2>
+      <p>Предлагай идеи или поддерживай чужие. Идеи с наибольшим количеством голосов попадают в работу первыми.</p>
+    </div>
+    <div class="ideas-box">
+      <form class="idea-form" id="ideaForm">
+        <input type="text" id="ideaInput" placeholder="Твоя идея..." maxlength="120" autocomplete="off">
+        <button type="submit" class="btn btn-primary">Отправить</button>
+      </form>
+      <p class="idea-note">Голоса сохраняются в твоём браузере. Когда подключим сервер — всё переедет в общую базу.</p>
+      <div class="ideas-list" id="ideasList"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo">AURA.FM</div>
+    © 2026 AURA.FM · Сайт проекта · Разработано с ✨
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY = 'aura_ideas_v1';
+  var list = document.getElementById('ideasList');
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+  function save(v){ localStorage.setItem(KEY, JSON.stringify(v)); }
+  function render(){
+    var ideas = load();
+    list.innerHTML = '';
+    if(!ideas.length){
+      var hint = document.createElement('div');
+      hint.className = 'idea empty-hint';
+      hint.textContent = 'Идей пока нет — будь первым, кто предложит фичу!';
+      list.appendChild(hint);
+      return;
     }
-
-    const socket = io(SERVER);
-    const chat = document.getElementById('chat');
-    const input = document.getElementById('input');
-    const status = document.getElementById('status');
-    let lastRendered = 0;
-
-    socket.on('connect', () => {
-      status.textContent = 'онлайн';
-      status.classList.add('online');
+    ideas.sort(function(a,b){ return b.votes - a.votes; });
+    ideas.forEach(function(idea){
+      var row = document.createElement('div');
+      row.className = 'idea';
+      var text = document.createElement('div');
+      text.className = 'text';
+      text.textContent = idea.text;
+      var btn = document.createElement('button');
+      btn.className = 'vote' + (idea.voted ? ' voted' : '');
+      btn.innerHTML = '▲ <span>' + idea.votes + '</span>';
+      btn.addEventListener('click', function(){
+        var arr = load();
+        var it = arr.find(function(x){ return x.id === idea.id; });
+        if(!it) return;
+        it.voted = !it.voted;
+        it.votes += it.voted ? 1 : -1;
+        save(arr);
+        render();
+      });
+      row.appendChild(text);
+      row.appendChild(btn);
+      list.appendChild(row);
     });
-    socket.on('disconnect', () => {
-      status.textContent = 'нет соединения';
-      status.classList.remove('online');
-    });
+  }
+  document.getElementById('ideaForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var input = document.getElementById('ideaInput');
+    var text = input.value.trim();
+    if(!text) return;
+    var arr = load();
+    arr.push({ id: Date.now(), text: text, votes: 0, voted: false });
+    save(arr);
+    input.value = '';
+    render();
+  });
+  render();
+})();
+</script>
 
-    socket.on('messages', (msgs) => {
-      // Рисуем только новые сообщения, чтобы не мигало
-      for (let i = lastRendered; i < msgs.length; i++) {
-        addMessage(msgs[i]);
-      }
-      lastRendered = msgs.length;
-    });
-
-    function addMessage(msg) {
-      const div = document.createElement('div');
-      const own = msg.name === (localStorage.getItem('aura_name') || 'Гость');
-      div.className = 'msg' + (own ? ' own' : '');
-      const t = new Date(msg.time).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
-      div.innerHTML = '<span class="who"></span><span class="time"></span><br>';
-      div.querySelector('.who').textContent = msg.name;
-      div.querySelector('.time').textContent = t;
-      div.appendChild(document.createTextNode(msg.text));
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    function send() {
-      const text = input.value.trim();
-      if (!text) return;
-      socket.emit('chat_message', { name: userName, text: text });
-      input.value = '';
-      input.focus();
-    }
-
-    document.getElementById('sendBtn').onclick = send;
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') send();
-    });
-
-    // Подстраховка: если сокет не поднялся, тянем историю напрямую
-    fetch(SERVER + '/api/messages')
-      .then(r => r.json())
-      .then(msgs => {
-        if (lastRendered === 0 && msgs.length > 0) {
-          msgs.forEach(addMessage);
-          lastRendered = msgs.length;
-        }
-      })
-      .catch(() => {});
-  </script>
 </body>
 </html>
